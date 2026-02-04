@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebView 串接測試</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 { margin-top: 0; color: #333; }
+        .section {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        /* 隱藏原本醜醜的 input file */
+        input[type="file"] {
+            display: none;
+        }
+        /* 自定義按鈕樣式 (像 Android Button) */
+        .btn {
+            display: inline-block;
+            background-color: #6200EE;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        .btn:active { background-color: #3700B3; }
+        
+        /* 預覽區域樣式 */
+        .preview-area {
+            margin-top: 10px;
+            min-height: 50px;
+            border: 1px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            color: #888;
+            border-radius: 4px;
+            flex-direction: column;
+        }
+        img { max-width: 100%; border-radius: 4px; }
+        audio { width: 100%; }
+        .file-info { font-size: 14px; word-break: break-all; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Android WebView 測試</h2>
+    <p>請依序測試以下功能，若點擊無反應，代表 WebChromeClient 未正確實作。</p>
+
+    <div class="section">
+        <label class="btn">
+            📷 測試選取圖片
+            <input type="file" id="imgInput" accept="image/*">
+        </label>
+        <div id="imgPreview" class="preview-area">圖片將顯示於此</div>
+    </div>
+
+    <div class="section">
+        <label class="btn" style="background-color: #03DAC6; color: black;">
+            🎤 測試選取音檔
+            <input type="file" id="audioInput" accept="audio/*">
+        </label>
+        <div id="audioPreview" class="preview-area">音訊播放器將顯示於此</div>
+    </div>
+
+    <div class="section">
+        <label class="btn" style="background-color: #FF5722;">
+            📂 測試選取任意檔案
+            <input type="file" id="fileInput">
+        </label>
+        <div id="filePreview" class="preview-area">檔案資訊將顯示於此</div>
+    </div>
+</div>
+
+<script>
+    // 輔助函式：讀取檔案並顯示
+    // 這裡用的是純前端技術 (FileReader)，不需要後端
+    
+    // 1. 圖片處理
+    document.getElementById('imgInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        console.log("Android: Image selected - " + file.name); // 讓你在 Logcat 看到
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            const container = document.getElementById('imgPreview');
+            container.innerHTML = ''; // 清空舊的
+            container.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // 2. 音訊處理
+    document.getElementById('audioInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        console.log("Android: Audio selected - " + file.name);
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const audio = document.createElement('audio');
+            audio.controls = true; // 顯示播放控制列
+            audio.src = e.target.result;
+            const container = document.getElementById('audioPreview');
+            container.innerHTML = '';
+            container.appendChild(audio);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // 3. 一般檔案處理
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        console.log("Android: File selected - " + file.name);
+
+        const container = document.getElementById('filePreview');
+        // 顯示檔案資訊
+        container.innerHTML = `
+            <div class="file-info">
+                <strong>檔名:</strong> ${file.name}<br>
+                <strong>大小:</strong> ${(file.size / 1024).toFixed(2)} KB<br>
+                <strong>類型:</strong> ${file.type || '未知'}
+            </div>
+        `;
+    });
+</script>
+
+</body>
+</html>

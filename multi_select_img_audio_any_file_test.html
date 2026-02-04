@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebView 多選測試</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f5f5f5; }
+        .container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #333; }
+        .section { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        
+        input[type="file"] { display: none; }
+        
+        .btn {
+            display: inline-block; background-color: #6200EE; color: white;
+            padding: 12px 24px; border-radius: 4px; font-size: 16px;
+            font-weight: bold; cursor: pointer; text-align: center;
+            width: 100%; box-sizing: border-box; margin-bottom: 10px;
+        }
+        .btn:active { background-color: #3700B3; }
+
+        /* 預覽區域改為可以容納多個項目 */
+        .preview-area {
+            margin-top: 10px; min-height: 50px;
+            border: 1px dashed #ccc; padding: 10px;
+            color: #888; border-radius: 4px;
+            display: flex; flex-wrap: wrap; gap: 10px; /* 讓圖片自動換行 */
+            justify-content: center;
+        }
+
+        /* 圖片縮圖樣式 */
+        .img-box { width: 100px; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; }
+        
+        /* 音訊樣式 */
+        audio { width: 100%; margin-bottom: 5px; }
+        
+        /* 檔案資訊卡片 */
+        .file-card {
+            background: #eee; padding: 8px; border-radius: 4px; font-size: 12px;
+            width: 100%; margin-bottom: 5px; color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Android WebView 多選測試</h2>
+    <p>請測試一次選取多個檔案 (長按檔案即可多選)。</p>
+
+    <div class="section">
+        <label class="btn">
+            📷 多選圖片 (Multiple Images)
+            <input type="file" id="imgInput" accept="image/*" multiple>
+        </label>
+        <div id="imgPreview" class="preview-area">預覽區</div>
+    </div>
+
+    <div class="section">
+        <label class="btn" style="background-color: #03DAC6; color: black;">
+            🎤 多選音檔 (Multiple Audio)
+            <input type="file" id="audioInput" accept="audio/*" multiple>
+        </label>
+        <div id="audioPreview" class="preview-area" style="display:block;">預覽區</div>
+    </div>
+
+    <div class="section">
+        <label class="btn" style="background-color: #FF5722;">
+            📂 多選檔案 (Multiple Files)
+            <input type="file" id="fileInput" multiple>
+        </label>
+        <div id="filePreview" class="preview-area" style="display:block;">預覽區</div>
+    </div>
+</div>
+
+<script>
+    // 1. 圖片多選處理
+    document.getElementById('imgInput').addEventListener('change', function(e) {
+        const files = e.target.files;
+        const container = document.getElementById('imgPreview');
+        container.innerHTML = ''; // 清空
+        
+        if (files.length === 0) return;
+        console.log(`Android: Selected ${files.length} images`);
+
+        // 轉成 Array 並走訪每一個檔案
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'img-box';
+                container.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+    // 2. 音訊多選處理
+    document.getElementById('audioInput').addEventListener('change', function(e) {
+        const files = e.target.files;
+        const container = document.getElementById('audioPreview');
+        container.innerHTML = '';
+        
+        if (files.length === 0) return;
+        console.log(`Android: Selected ${files.length} audio files`);
+
+        Array.from(files).forEach(file => {
+            const div = document.createElement('div');
+            div.innerHTML = `<div style="font-size:12px; margin-bottom:2px;">${file.name}</div>`;
+            
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            // 為了效能，音訊就不全讀成 Base64 了，這裡用 ObjectURL (僅限此頁面生命週期有效)
+            audio.src = URL.createObjectURL(file);
+            
+            div.appendChild(audio);
+            container.appendChild(div);
+        });
+    });
+
+    // 3. 一般檔案多選處理
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const files = e.target.files;
+        const container = document.getElementById('filePreview');
+        container.innerHTML = '';
+
+        if (files.length === 0) return;
+        console.log(`Android: Selected ${files.length} files`);
+
+        Array.from(files).forEach(file => {
+            const div = document.createElement('div');
+            div.className = 'file-card';
+            div.innerHTML = `
+                <strong>${file.name}</strong><br>
+                ${(file.size / 1024).toFixed(2)} KB
+            `;
+            container.appendChild(div);
+        });
+    });
+</script>
+
+</body>
+</html>
